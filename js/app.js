@@ -3,6 +3,10 @@
    Dữ liệu: window.CHAPTERS (data/ch*.js).
    - Câu chọn 1 đáp án: o[0] là đáp án đúng.
    - Câu chọn nhiều đáp án: trường m = chỉ số các phương án đúng.
+   - Bộ "Trắc nghiệm từ tài liệu" (tai-lieu.html, data/tailieu/) dùng thêm:
+     s = chọn một (đáp án là m[0]), f = giữ nguyên thứ tự phương án,
+     x = đáp án đã sửa so với tài liệu gốc, sets = số câu của từng đề.
+   window.QUIZ_SET = { key } tách riêng điểm và sổ câu sai của từng trang.
    ========================================================== */
 (function () {
   "use strict";
@@ -11,16 +15,17 @@
   const gsap = window.gsap || makeGsapShim();
 
   const CHAPTERS = (window.CHAPTERS || []).slice().sort((a, b) => a.id - b.id);
+  const SET = window.QUIZ_SET || {};
   const LEVELS = {
     1: { name: "Nhận biết", cls: "lv1" },
     2: { name: "Thông hiểu", cls: "lv2" },
     3: { name: "Vận dụng", cls: "lv3" }
   };
   const QUOTA_40 = { 1: 12, 2: 16, 3: 12 };
-  const LETTERS = ["A", "B", "C", "D"];
+  const LETTERS = ["A", "B", "C", "D", "E", "F", "G", "H"];
   const DE_SIZE = 40; // mỗi đề 40 câu, câu hỏi trong ngân hàng xếp liền theo từng đề (12-16-12)
-  const STORE_KEY = "onmang.best.v1";
-  const WRONG_KEY = "onmang.wrong.v1";
+  const STORE_KEY = "onmang.best.v1" + (SET.key ? "." + SET.key : "");
+  const WRONG_KEY = "onmang.wrong.v1" + (SET.key ? "." + SET.key : "");
 
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -123,9 +128,11 @@
 
   // Chuẩn hóa câu hỏi: ans = chỉ số (gốc) các phương án đúng
   function normalize(q, ch, idx) {
-    const multi = Array.isArray(q.m) && q.m.length > 0;
-    return { ...q, ch, id: ch + ":" + idx, t: multi ? "multi" : "single", ans: multi ? q.m.slice() : [0] };
+    const has = Array.isArray(q.m) && q.m.length > 0;
+    const multi = has && !q.s;
+    return { ...q, ch, id: ch + ":" + idx, t: multi ? "multi" : "single", ans: has ? q.m.slice() : [0] };
   }
+  const expHTML = (q) => (q.e || "") + (q.x ? ' <em class="fixed-note">Đáp án này đã được sửa so với tài liệu gốc.</em>' : "");
   function pickByQuota(pool, quota) {
     const picked = [1, 2, 3].flatMap((lv) => shuffle(pool.filter((q) => q.l === lv)).slice(0, quota[lv]));
     // nếu một mức thiếu câu thì bù bằng câu ngẫu nhiên còn lại
@@ -137,7 +144,17 @@
     const a = Math.round(n * 0.3), c = Math.round(n * 0.3);
     return { 1: a, 2: n - a - c, 3: c };
   }
-  const deCount = (c) => Math.ceil(c.questions.length / DE_SIZE);
+  // số câu của từng đề trong chương: theo c.sets nếu có, không thì cắt đều DE_SIZE câu
+  function deSizes(c) {
+    if (c.sets) return c.sets;
+    const n = c.questions.length;
+    return Array.from({ length: Math.ceil(n / DE_SIZE) }, (_, i) => Math.min(DE_SIZE, n - i * DE_SIZE));
+  }
+  const deCount = (c) => deSizes(c).length;
+  const deStart = (c, d) => deSizes(c).slice(0, d - 1).reduce((s, n) => s + n, 0);
+  const deQuestions = (c, d) => c.questions.slice(deStart(c, d), deStart(c, d) + deSizes(c)[d - 1]);
+  const levelCounts = (qs) => qs.reduce((o, q) => { o[q.l]++; return o; }, { 1: 0, 2: 0, 3: 0 });
+  const levelTags = (q) => [1, 2, 3].filter((lv) => q[lv]).map((lv) => `<span class="lv ${LEVELS[lv].cls}">${q[lv]} ${LEVELS[lv].name}</span>`).join("");
   function chapterBest(c) {
     const keys = ["ch" + c.id + "-rand"];
     for (let d = 1; d <= deCount(c); d++) keys.push("ch" + c.id + "-d" + d);
@@ -261,8 +278,8 @@
     if (src.type === "chapter") {
       const de = $("input[name=de]:checked", setupModal);
       const d = de ? de.value : "1";
-      if (d === "rand") return DE_SIZE;
-      return Math.min(DE_SIZE, src.chapter.questions.length - (Number(d) - 1) * DE_SIZE);
+      if (d === "rand") return Math.min(DE_SIZE, src.chapter.questions.length);
+      return deSizes(src.chapter)[Number(d) - 1];
     }
     if (src.type === "mix") return Math.max(1, Math.min(mixPoolSize(), Number($("#mixCount").value) || 1));
     if (src.type === "review") {
@@ -280,7 +297,16 @@
     const n = setupQuestionCount();
     if (pendingSetup && pendingSetup.type === "mix") {
       const q = quotaFor(n);
-      $("#setupMix").innerHTML = `<span class="lv lv1">${q[1]} Nhận biết</span><span class="lv lv2">${q[2]} Thông hiểu</span><span class="lv lv3">${q[3]} Vận dụng</span>`;
+      const have = levelCounts(mixPool());
+      const enough = [1, 2, 3].every((lv) => have[lv] >= q[lv]);
+      $("#setupMix").innerHTML = enough ? levelTags(q) : "";
+    }
+    if (pendingSetup && pendingSetup.type === "chapter") {
+      const c = pendingSetup.chapter;
+      const v = $("input[name=de]:checked", setupModal).value;
+      const have = levelCounts(c.questions);
+      const enough = [1, 2, 3].every((lv) => have[lv] >= QUOTA_40[lv]);
+      $("#setupMix").innerHTML = v !== "rand" ? levelTags(levelCounts(deQuestions(c, Number(v)))) : enough ? levelTags(QUOTA_40) : "";
     }
     if (!timeTouched) {
       const exam = $("input[name=mode]:checked", setupModal).value === "exam";
@@ -289,9 +315,10 @@
     $("#startBtn").textContent = `Bắt đầu làm bài (${n} câu)`;
     $("#startBtn").disabled = n === 0;
   }
-  function mixPoolSize() {
-    return $$("#mixChapters input:checked").reduce((s, cb) => s + CHAPTERS.find((c) => c.id === Number(cb.value)).questions.length, 0);
+  function mixPool() {
+    return $$("#mixChapters input:checked").flatMap((cb) => CHAPTERS.find((c) => c.id === Number(cb.value)).questions);
   }
+  const mixPoolSize = () => mixPool().length;
   // Đặt số câu cho Ôn tổng hợp: đồng bộ ô nhập, thanh kéo và nút chọn nhanh
   function setMixCount(n) {
     const max = mixPoolSize();
@@ -369,7 +396,6 @@
     $("#setupMix").hidden = src.type === "review";
     $("#deChoice").hidden = src.type !== "chapter";
     $("#mixChoice").hidden = src.type !== "mix";
-    $("#setupMix").innerHTML = '<span class="lv lv1">12 Nhận biết</span><span class="lv lv2">16 Thông hiểu</span><span class="lv lv3">12 Vận dụng</span>';
     if (src.type === "review") {
       $("#setupEyebrow").textContent = "Ôn câu sai";
       $("#setupTitle").textContent = "Sổ câu sai của bạn";
@@ -390,10 +416,10 @@
       list.innerHTML = "";
       const opts = [];
       for (let d = 1; d <= deCount(c); d++) {
-        const n = Math.min(DE_SIZE, c.questions.length - (d - 1) * DE_SIZE);
+        const n = deSizes(c)[d - 1];
         opts.push({ v: String(d), name: "Đề " + d, sub: n + " câu", best: store.best(`ch${c.id}-d${d}`) });
       }
-      opts.push({ v: "rand", name: "Đề ngẫu nhiên", sub: `40 câu trộn từ ${c.questions.length} câu`, best: store.best(`ch${c.id}-rand`) });
+      if (c.questions.length > DE_SIZE) opts.push({ v: "rand", name: "Đề ngẫu nhiên", sub: `40 câu trộn từ ${c.questions.length} câu`, best: store.best(`ch${c.id}-rand`) });
       opts.forEach((o, i) => {
         const lab = el("label", "de-card");
         lab.innerHTML = `<input type="radio" name="de" value="${o.v}" ${i === 0 ? "checked" : ""}>
@@ -501,8 +527,8 @@
       pool = cfg.chapter.questions.map((q, i) => normalize(q, cfg.chapter.id, i));
       if (cfg.de === "rand") pool = pickByQuota(pool, QUOTA_40);
       else {
-        const d = Number(cfg.de || 1) - 1;
-        pool = pool.slice(d * DE_SIZE, (d + 1) * DE_SIZE);
+        const d = Number(cfg.de || 1), from = deStart(cfg.chapter, d);
+        pool = pool.slice(from, from + deSizes(cfg.chapter)[d - 1]);
       }
     } else if (cfg.type === "review") {
       pool = wrongBook.ids(cfg.scope === "all" ? 0 : cfg.scope).map(questionById).filter(Boolean);
@@ -519,7 +545,8 @@
       : [1, 2, 3].flatMap((lv) => shuffle(pool.filter((q) => q.l === lv)));
 
     return ordered.map((q) => {
-      const perm = shuffle([0, 1, 2, 3]);
+      const all = q.o.map((_, i) => i);
+      const perm = q.f ? all : shuffle(all);
       const correct = q.ans.map((orig) => perm.indexOf(orig)).sort();
       return { q, perm, correct };
     });
@@ -715,7 +742,7 @@
     const letters = it.correct.map((k) => LETTERS[k]).join(", ");
     fb.className = "feedback " + (right ? "ok" : "bad");
     fb.innerHTML = `<p class="feedback-title">${right ? ICON.check + "Chính xác!" : ICON.cross + (multi ? "Chưa đúng — các đáp án đúng là " : "Chưa đúng — đáp án đúng là ") + letters}</p><p></p>`;
-    $("p:last-child", fb).innerHTML = it.q.e;
+    $("p:last-child", fb).innerHTML = expHTML(it.q);
     fb.hidden = false;
 
     if (animate) {
@@ -829,8 +856,8 @@
     if (currentView !== "quiz" || !S || openModalEl) return;
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     const k = e.key.toLowerCase();
-    const map = { a: 0, b: 1, c: 2, d: 3, "1": 0, "2": 1, "3": 2, "4": 3 };
-    if (k in map) { e.preventDefault(); choose(map[k]); }
+    const map = { a: 0, b: 1, c: 2, d: 3, e: 4, f: 5, g: 6, h: 7, "1": 0, "2": 1, "3": 2, "4": 3, "5": 4, "6": 5, "7": 6, "8": 7 };
+    if (k in map && map[k] < S.items[S.idx].perm.length) { e.preventDefault(); choose(map[k]); }
     else if (e.key === "ArrowRight" || (e.key === "Enter" && e.target.tagName !== "BUTTON")) {
       e.preventDefault();
       const it = S.items[S.idx];
@@ -988,7 +1015,9 @@
         $("span", li).textContent = it.q.o[orig];
         ul.appendChild(li);
       });
-      $(".rv-exp span", card).innerHTML = it.q.e;
+      const exp = expHTML(it.q);
+      if (exp) $(".rv-exp span", card).innerHTML = exp;
+      else $(".rv-exp", card).remove();
       list.appendChild(card);
     });
     if (!shown) list.appendChild(el("div", "empty", reviewFilter === "wrong" ? "Không có câu sai nào — quá đỉnh! ✿" : "Chưa có câu đúng nào ở lượt này."));
