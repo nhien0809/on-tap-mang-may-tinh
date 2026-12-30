@@ -1,0 +1,5 @@
+/* Nút chuyển môn, dùng chung cho ly-thuyet.html và ktlt.html */
+.subj-row { padding-top: 24px; }
+.subj .tab { display: grid; place-items: center; min-height: 44px; padding: 0 20px; font-size: 15px; text-decoration: none; }
+.subj .tab.is-on { background: var(--pink-600); }
+.subj-row + .ln-hero, .subj-row + .k-hero { padding-top: 24px; }
