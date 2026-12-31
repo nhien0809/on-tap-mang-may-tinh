@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Xây dựng kế hoạch dạy học · Ôn Thi Cùng Khánh Ly</title>
+  <meta name="description" content="Học lí thuyết, luyện vấn đáp và trắc nghiệm môn Xây dựng kế hoạch dạy học Tin học, kèm văn bản mới của Bộ GDĐT.">
+  <meta name="theme-color" content="#ff7aa4">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cg fill='%23f7558a'%3E%3Cellipse cx='32' cy='16' rx='9' ry='14'/%3E%3Cellipse cx='32' cy='16' rx='9' ry='14' transform='rotate(72 32 32)'/%3E%3Cellipse cx='32' cy='16' rx='9' ry='14' transform='rotate(144 32 32)'/%3E%3Cellipse cx='32' cy='16' rx='9' ry='14' transform='rotate(216 32 32)'/%3E%3Cellipse cx='32' cy='16' rx='9' ry='14' transform='rotate(288 32 32)'/%3E%3C/g%3E%3Ccircle cx='32' cy='32' r='7' fill='%23ffe0ea'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../mang-may-tinh/css/learn.css">
+  <link rel="stylesheet" href="../css/subj.css">
+</head>
+<body>
+  <div class="bg" aria-hidden="true">
+    <span class="blob b1"></span>
+    <span class="blob b2"></span>
+    <span class="blob b3"></span>
+  </div>
+
+  <header class="topbar">
+    <div class="wrap topbar-in">
+      <a class="brand" href="../index.html" aria-label="Về trang chủ">
+        <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+          <g fill="currentColor">
+            <ellipse cx="32" cy="16" rx="9" ry="14"/>
+            <ellipse cx="32" cy="16" rx="9" ry="14" transform="rotate(72 32 32)"/>
+            <ellipse cx="32" cy="16" rx="9" ry="14" transform="rotate(144 32 32)"/>
+            <ellipse cx="32" cy="16" rx="9" ry="14" transform="rotate(216 32 32)"/>
+            <ellipse cx="32" cy="16" rx="9" ry="14" transform="rotate(288 32 32)"/>
+          </g>
+          <circle cx="32" cy="32" r="7" fill="#fff"/>
+        </svg>
+        <span>Ôn Thi Cùng Khánh Ly</span>
+      </a>
+    </div>
+  </header>
+
+  <main>
+    <div class="wrap" id="lnHome">
+      <nav class="crumbs" aria-label="Vị trí trang"><a href="../index.html">Các môn</a><span aria-current="page">Xây dựng kế hoạch dạy học</span></nav>
+      <div class="ln-hero">
+        <h1>Xây dựng kế hoạch dạy học</h1>
+        <p>Học từng bài khoảng 5 phút, luyện trắc nghiệm rồi tập trả lời vấn đáp. Bài đã học sẽ hẹn ôn lại sau 1, 3 rồi 7 ngày. Đã học <strong id="lnDone">0</strong> bài.</p>
+      </div>
+      <div class="due" id="dueBox" hidden><span id="dueText"></span><button class="btn btn-primary" id="dueBtn" type="button">Ôn ngay</button></div>
+      <h2 class="ln-sec">Học lý thuyết</h2>
+      <div id="lnList"></div>
+      <h2 class="ln-sec">Ôn cả môn</h2>
+      <div class="ln-all">
+        <a class="set-link" href="van-dap.html"><span><strong>Luyện vấn đáp</strong><small>Bốc câu, chuẩn bị, trả lời rồi so với gợi ý</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <a class="set-link" href="trac-nghiem.html#tong-hop"><span><strong>Trắc nghiệm tổng hợp</strong><small>Tự chọn chương, số câu và thời gian</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <a class="set-link" href="van-ban.html"><span><strong>Văn bản của Bộ</strong><small>Số hiệu, ngày, nội dung, trạng thái và nguồn, cập nhật 31/12/2026</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      </div>
+    </div>
+
+    <div id="lnPlay" hidden>
+      <div class="quiz-head">
+        <div class="wrap quiz-head-in">
+          <button class="btn btn-ghost" id="plQuit" type="button">Thoát</button>
+          <div class="quiz-title"><span class="eyebrow" id="plEyebrow"></span><strong id="plTitle"></strong></div>
+          <span class="pill" id="plStep"></span>
+        </div>
+        <div class="progress" aria-hidden="true"><span id="plBar"></span></div>
+      </div>
+      <div class="wrap ln-play">
+        <article class="ln-card" id="plCard" tabindex="-1"></article>
+        <div class="ln-foot">
+          <button class="btn btn-ghost" id="plPrev" type="button">Quay lại</button>
+          <button class="btn btn-primary" id="plNext" type="button">Tiếp</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="data/ch1.js"></script>
+  <script src="data/ch2.js"></script>
+  <script src="data/ch3.js"></script>
+  <script src="data/ch4.js"></script>
+  <script src="data/ch5.js"></script>
+  <script src="data/ch6.js"></script>
+  <script src="data/ch7.js"></script>
+  <script src="data/lythuyet/ch1.js"></script>
+  <script src="data/lythuyet/ch2.js"></script>
+  <script src="data/lythuyet/ch3.js"></script>
+  <script src="data/lythuyet/ch4.js"></script>
+  <script src="data/lythuyet/ch5.js"></script>
+  <script src="data/lythuyet/ch6.js"></script>
+  <script src="data/lythuyet/ch7.js"></script>
+  <script src="js/learn.js"></script>
+</body>
+</html>

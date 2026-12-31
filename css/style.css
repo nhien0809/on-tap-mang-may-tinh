@@ -432,7 +432,7 @@ body.is-quiz .site-foot { display: none; }
 }
 
 /* ---------- trắc nghiệm từ tài liệu ---------- */
-.set-link { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 0 0 32px; padding: 16px 20px; background: rgba(255, 255, 255, .75); border: 1px solid var(--line); border-radius: var(--radius-sm); box-shadow: var(--shadow-sm); color: inherit; text-decoration: none; }
+.set-link { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 0 0 16px; padding: 16px 20px; background: rgba(255, 255, 255, .75); border: 1px solid var(--line); border-radius: var(--radius-sm); box-shadow: var(--shadow-sm); color: inherit; text-decoration: none; }
 .set-link:hover, .set-link:focus-visible { border-color: var(--pink-600); }
 .set-link strong { display: block; font-size: 17px; }
 .set-link small { font-size: 14px; color: var(--muted); }

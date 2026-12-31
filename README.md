@@ -1,13 +1,16 @@
-# Ôn Mạng Máy Tính 🌸
+# Ôn Thi Cùng Khánh Ly 🌸
 
-Web luyện trắc nghiệm Mạng máy tính theo chương — 7 chương × 40 câu (12 nhận biết · 16 thông hiểu · 12 vận dụng), có giải thích từng câu.
+Web tĩnh ôn thi theo môn. Trang chủ `index.html` chỉ để chọn môn, mỗi môn nằm trong một thư mục riêng.
 
-- Chế độ **Luyện tập** (chấm ngay) và **Thi thử** (tính giờ 40 phút)
-- **Đề tổng hợp** trộn cả 7 chương, giữ tỉ lệ 3-4-3
-- Lưu điểm cao nhất trên trình duyệt
+- `mang-may-tinh/`: Mạng máy tính
+  - `index.html`: học lý thuyết 7 chương (68 bài), trong mỗi chương có nút luyện trắc nghiệm của chương đó
+  - `trac-nghiem.html`: 560 câu theo bài giảng, có giải thích, luyện tập hoặc thi thử, đề tổng hợp
+  - `tai-lieu.html`: 618 câu gom từ đề và tài liệu ôn, điểm và sổ câu sai lưu riêng
+  - `data/` câu hỏi, `data/lythuyet/` bài học, `data/tailieu/` câu từ tài liệu
+- `cpp/`: C++ hướng đối tượng và string trong 3 ngày. 20 bài thực hành nằm ở `data/thuchanh.js` và `labs` trong `ngayN.js`; `js/runner.js` gửi code tới Compiler Explorer (dự phòng Wandbox) để chạy
+- `ke-hoach-day-hoc/`: Xây dựng kế hoạch dạy học Tin học. Lí thuyết ở `data/lythuyet/`, trắc nghiệm ở `data/chN.js` (phương án đầu là đáp án đúng), vấn đáp ở `data/vandap.js`, văn bản của Bộ ở `data/vanban.js`. `js/learn.js` chép từ `mang-may-tinh/js/learn.js`, sửa một bên thì xem bên kia
+- `css/style.css`, `css/subj.css`, `js/app.js`: dùng chung
 
-## Trắc nghiệm từ tài liệu (`tai-lieu.html`)
+Thêm môn mới: tạo thư mục, rồi thêm một thẻ trong danh sách ở `index.html`.
 
-618 câu lý thuyết gom từ đề và tài liệu ôn của môn, chia theo 7 chương (16 đề). Tách riêng hoàn toàn với bộ câu hỏi chính: dữ liệu ở `data/tailieu/`, hình ở `img/tailieu/`, điểm và sổ câu sai lưu riêng.
-
-Chạy local: mở `index.html` hoặc `python -m http.server`.
+Chạy local: `python -m http.server` rồi mở `http://localhost:8000`.

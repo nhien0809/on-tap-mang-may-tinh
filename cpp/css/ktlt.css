@@ -1,4 +1,4 @@
-/* Trang học C++ (ktlt.html) */
+/* Trang học C++ (cpp/index.html) */
 code, pre, .k-code, .k-code input, .k-class, .k-objs, .k-mem { font-family: "JetBrains Mono", Consolas, monospace; }
 .k-hero { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 40px; align-items: center; padding: 44px 0 36px; }
 .k-hero h1 { margin: 0 0 14px; font-size: clamp(30px, 4.6vw, 46px); line-height: 1.12; letter-spacing: -.02em; text-wrap: balance; }
@@ -88,3 +88,23 @@ code, pre, .k-code, .k-code input, .k-class, .k-objs, .k-mem { font-family: "Jet
 .btn { min-height: 44px; }
 @media (max-width: 760px) { .k-hero { grid-template-columns: minmax(0, 1fr); gap: 24px; padding-top: 28px; } }
 @media (max-width: 560px) { .k-card { padding: 20px 16px; } .k-code { font-size: 13px; } .k-sum dl { grid-template-columns: minmax(0, 1fr); } .k-sum dt { padding-bottom: 0; } .k-sum dd { border: 0; padding-top: 2px; } .k-objs span { overflow-wrap: anywhere; } }
+
+/* thực hành gõ code */
+.k-go { display: flex; flex-wrap: wrap; gap: 10px; }
+.k-ed { position: relative; display: flex; margin: 0 0 14px; background: #2d1622; border: 2px solid #2d1622; border-radius: var(--radius-sm); overflow: hidden; }
+.k-ed:focus-within { border-color: var(--pink-400); }
+.k-ed pre, .k-ed textarea { margin: 0; padding: 14px 0; font-family: "JetBrains Mono", Consolas, monospace; font-size: 14px; line-height: 22px; }
+.k-ed pre { position: absolute; inset: 0 auto 0 0; width: 3em; overflow: hidden; padding-right: 10px; text-align: right; color: #a77d90; user-select: none; }
+.k-ed textarea::selection { background: #ffd257; color: #2d1622; }
+.k-ed textarea { flex: 1; min-width: 0; margin-left: 3.4em; color-scheme: dark; padding-right: 12px; color: #ffeaf2; caret-color: #ffd257; background: transparent; border: 0; outline: none; resize: none; white-space: pre; overflow: auto; tab-size: 2; }
+.k-in > span { display: block; margin-bottom: 4px; font-size: 14px; font-weight: 600; color: var(--ink-2); }
+.k-in .k-ta { font-family: "JetBrains Mono", Consolas, monospace; font-size: 14px; }
+.k-act { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 16px; }
+#kRes:not(:empty) { margin-bottom: 18px; }
+#kRes .feedback { margin: 0 0 14px; }
+.k-errs { margin: 8px 0 0; padding: 0; list-style: none; }
+.k-errs li { padding: 8px 0; border-top: 1px solid var(--bad-line); }
+.k-errs li > button { min-height: 32px; padding: 0 10px; font: inherit; font-weight: 700; color: var(--bad); background: #fff; border: 1px solid var(--bad-line); border-radius: 8px; cursor: pointer; }
+.k-errs li > code:last-child { display: block; margin-top: 4px; padding: 0; background: none; color: var(--ink-2); font-size: 13px; }
+.k-now { margin: 20px 0 10px; }
+@media (max-width: 560px) { .k-ed textarea { font-size: 16px; } .k-ed pre { font-size: 13px; width: 2.6em; } .k-act .btn { flex: 1 1 auto; } }

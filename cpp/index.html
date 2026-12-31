@@ -3,22 +3,22 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Học C++ trong 3 ngày</title>
+  <title>C++ · Ôn Thi Cùng Khánh Ly</title>
   <meta name="description" content="Học lập trình hướng đối tượng C++ và string trong 3 ngày, bám theo bài giảng Kỹ thuật lập trình: bài ngắn, chạy code từng dòng, trắc nghiệm và bài thực hành có lời giải.">
   <meta name="theme-color" content="#ff7aa4">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cg fill='%23f7558a'%3E%3Cellipse cx='32' cy='16' rx='9' ry='14'/%3E%3Cellipse cx='32' cy='16' rx='9' ry='14' transform='rotate(72 32 32)'/%3E%3Cellipse cx='32' cy='16' rx='9' ry='14' transform='rotate(144 32 32)'/%3E%3Cellipse cx='32' cy='16' rx='9' ry='14' transform='rotate(216 32 32)'/%3E%3Cellipse cx='32' cy='16' rx='9' ry='14' transform='rotate(288 32 32)'/%3E%3C/g%3E%3Ccircle cx='32' cy='32' r='7' fill='%23ffe0ea'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="../css/style.css">
   <link rel="stylesheet" href="css/ktlt.css">
-  <link rel="stylesheet" href="css/subj.css">
+  <link rel="stylesheet" href="../css/subj.css">
 </head>
 <body>
   <div class="bg" aria-hidden="true"><span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span></div>
   <header class="topbar">
     <div class="wrap topbar-in">
-      <a class="brand" href="index.html" aria-label="Về trang chủ">
+      <a class="brand" href="../index.html" aria-label="Về trang chủ">
         <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
           <g fill="currentColor">
             <ellipse cx="32" cy="16" rx="9" ry="14"/>
@@ -29,20 +29,20 @@
           </g>
           <circle cx="32" cy="32" r="7" fill="#fff"/>
         </svg>
-        <span>Ôn Mạng<span class="brand-dot">.</span></span>
+        <span>Ôn Thi Cùng Khánh Ly</span>
       </a>
-      <button class="btn btn-soft" id="examTop" type="button">Làm đề tổng hợp</button>
+      <button class="btn btn-soft" id="examTop" type="button">Đề tổng hợp</button>
     </div>
   </header>
 
   <main>
     <div class="wrap" id="kHome">
-      <div class="subj-row"><nav class="tabs subj" aria-label="Chọn môn học"><a class="tab" href="index.html">Mạng máy tính</a><a class="tab is-on" href="ktlt.html" aria-current="page">C++</a></nav></div>
+      <nav class="crumbs" aria-label="Vị trí trang"><a href="../index.html">Các môn</a><span aria-current="page">C++</span></nav>
       <div class="k-hero">
         <div>
           <h1>Hướng đối tượng và string trong 3 ngày</h1>
           <p>Nội dung theo bài giảng 9, 10, 11 và phần xâu ký tự của bài 12. Mỗi khái niệm có một câu chuyện dễ hình dung, rồi bạn bấm chạy từng dòng code để thấy biến thay đổi ra sao.</p>
-          <button class="btn btn-primary btn-lg" id="goNext" type="button"></button>
+          <div class="k-go"><button class="btn btn-primary btn-lg" id="goNext" type="button"></button><button class="btn btn-soft btn-lg" id="goLab" type="button"></button></div>
           <p class="k-prog"><span class="ch-bar"><span id="kBar"></span></span><span id="kDone"></span></p>
         </div>
         <figure class="k-pic">
@@ -56,6 +56,7 @@
         </figure>
       </div>
       <div class="k-due" id="kDue" hidden><span id="kDueText"></span><button class="btn btn-primary" id="kDueBtn" type="button">Ôn ngay</button></div>
+      <div class="trail" id="kTrail" hidden></div>
       <div id="kList"></div>
       <section class="k-sum">
         <h2>Tờ tóm tắt trước giờ thi</h2>
@@ -83,9 +84,12 @@
     </div>
   </main>
 
-  <script src="data/ktlt/ngay1.js"></script>
-  <script src="data/ktlt/ngay2.js"></script>
-  <script src="data/ktlt/ngay3.js"></script>
+  <script src="data/ngay1.js"></script>
+  <script src="data/ngay2.js"></script>
+  <script src="data/ngay3.js"></script>
+  <script src="data/thuchanh.js"></script>
+  <script src="js/runner.js"></script>
+  <script src="../js/trail.js"></script>
   <script src="js/ktlt.js"></script>
 </body>
 </html>

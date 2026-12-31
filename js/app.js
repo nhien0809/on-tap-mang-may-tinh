@@ -848,7 +848,7 @@
       gsap.from(".ch-card", { autoAlpha: 0, y: 20, duration: D(0.4), stagger: D(0.05) });
     });
   }
-  $("#brandLink").addEventListener("click", (e) => { e.preventDefault(); if (currentView !== "quiz") goHome(); });
+  $("#brandLink").addEventListener("click", (e) => { if (currentView === "quiz") e.preventDefault(); }); // đang làm bài thì không rời trang
   $("#mixBtnTop").addEventListener("click", () => { if (currentView !== "quiz") openSetup({ type: "mix" }); });
 
   // bàn phím
@@ -889,6 +889,7 @@
     wrongBook.update(results);
     const score = (right / total) * 10;
     if (S.key) store.save(S.key, score);
+    if (window.Trail && results.length) window.Trail("onmang.learn.v1").log("quiz", { name: `Trắc nghiệm ${SET.key ? "đề cũ" : "bài giảng"}: ${S.eyebrow}`, note: `Đúng ${right}/${total} câu` });
     R = { ...S, right, total, score, perLv, timeUp, spent: (Date.now() - S.startedAt) / 1000 };
     S = null;
     renderResult();
@@ -1051,6 +1052,13 @@
      ========================================================== */
   renderHome();
   document.documentElement.classList.remove("preload");
+  // mở thẳng từ trang lý thuyết: #chuong-3 hoặc #tong-hop
+  function openFromHash() {
+    const ch = CHAPTERS.find((c) => location.hash === "#chuong-" + c.id);
+    if (currentView === "home" && !openModalEl && (ch || location.hash === "#tong-hop")) openSetup(ch ? { type: "chapter", chapter: ch } : { type: "mix" });
+  }
+  window.addEventListener("hashchange", openFromHash);
+  openFromHash();
   if (!reduceMotion) {
     gsap.timeline({ defaults: { ease: "power3.out" } })
       .from(".topbar", { y: -20, autoAlpha: 0, duration: 0.5 })

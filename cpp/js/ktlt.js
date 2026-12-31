@@ -1,5 +1,5 @@
 /* Trang học C++: đoán → chuyện + chạy từng dòng → móc nhớ → che lại → điền code → làm thử.
-   Dữ liệu: window.KTLT (data/ktlt/). Trong chữ, «...» là đoạn code. */
+   Dữ liệu: window.KTLT (cpp/data/). Trong chữ, «...» là đoạn code. */
 (function () {
   "use strict";
   const KEY = "onktlt.v1", DAY = 86400000, LETTERS = "ABCDEF";
@@ -31,6 +31,9 @@
     return all[id];
   }
   const dueText = (r) => { const n = Math.round((r.due - today()) / DAY); return n <= 0 ? "Ôn lại hôm nay" : n === 1 ? "Ôn lại ngày mai" : `Ôn lại sau ${n} ngày`; };
+
+  const trail = window.Trail(KEY);
+  trail.seed(EVERY.filter((l) => load()[l.id]).map((l) => l.id));
 
   /* ---------- code ---------- */
   const RE = /(\/\/.*)|("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|\b(class|public|private|protected|friend|virtual|operator|this|return|if|else|for|while|using|namespace|int|double|float|bool|void|char|string|const|true|false|istream|ostream)\b|\b(\d+(?:\.\d+)?)\b/g;
@@ -73,19 +76,23 @@
 
   /* ---------- trang chính ---------- */
   function renderHome() {
-    const st = load(), nextUp = EVERY.find((l) => !st[l.id]), due = ALL.filter((l) => isDue(st[l.id]));
+    const st = load(), pos = trail.read().pos, half = trail.half(EVERY), nextUp = half || trail.after(EVERY, st), due = ALL.filter((l) => isDue(st[l.id]));
     const done = EVERY.filter((l) => st[l.id]).length;
     $("#kDone").textContent = `${done}/${EVERY.length} mục đã xong`;
     $("#kBar").style.transform = `scaleX(${done / EVERY.length})`;
-    $("#goNext").textContent = !done ? "Bắt đầu ngày 1" : nextUp ? `Học tiếp: ${nextUp.title}` : "Làm đề tổng hợp";
-    $("#goNext").onclick = () => (nextUp ? open(nextUp) : exam());
+    $("#goNext").textContent = !done && !half ? "Bắt đầu ngày 1" : half ? `Đang dở: ${half.title}` : nextUp ? `Học tiếp: ${nextUp.title}` : "Làm đề tổng hợp";
+    $("#goNext").onclick = () => (nextUp ? open(nextUp, isDue(st[nextUp.id])) : exam());
+    trail.draw($("#kTrail"), { list: EVERY });
+    const labUp = trail.half(LABS) || trail.after(LABS, st);
+    $("#goLab").textContent = `Thực hành gõ code (${LABS.filter((l) => st[l.id]).length}/${LABS.length})`;
+    $("#goLab").onclick = () => open(labUp || LABS[0]);
     $("#kDue").hidden = !due.length;
     $("#kDueText").textContent = `${due.length} bài tới hẹn ôn. Ôn trước rồi hãy học bài mới.`;
     $("#kDueBtn").onclick = () => open(due[0], true);
-    const row = (l, i, lab) => { const r = st[l.id]; return `<li><button type="button" class="k-item ${r ? "is-done" : ""} ${isDue(r) ? "is-due" : ""} ${l === nextUp ? "is-next" : ""}" data-id="${l.id}"><span class="k-no">${r ? "✓" : i + 1}</span><span><strong>${esc(l.title)}</strong><small>${r ? (lab ? "Đã làm" : dueText(r)) : esc(l.sub)}</small></span></button></li>`; };
+    const row = (l, i, lab) => { const r = st[l.id]; return `<li><button type="button" class="k-item ${r ? "is-done" : ""} ${isDue(r) ? "is-due" : ""} ${l === nextUp ? "is-next" : ""}" data-id="${l.id}"><span class="k-no">${r ? "✓" : i + 1}</span><span><strong>${esc(l.title)}</strong><small>${pos[l.id] ? (lab ? "Đang viết dở" : "Đang học dở") : r ? (lab ? "Đã làm" : dueText(r)) : esc(l.sub)}</small></span></button></li>`; };
     $("#kList").innerHTML = DAYS.map((d) => `<section class="k-day"><h2>Ngày ${d.id}: ${esc(d.title)}</h2><p>${T(d.story)}</p>
       <ol class="k-list">${d.lessons.map((l, i) => row(l, i)).join("")}</ol>
-      <h3>Thực hành ngày ${d.id}: tự viết code</h3><ol class="k-list">${d.labs.map((l, i) => row(l, i, true)).join("")}</ol></section>`).join("");
+      <h3>Thực hành ngày ${d.id}: gõ code, chạy và chấm ngay tại đây</h3><ol class="k-list">${d.labs.map((l, i) => row(l, i, true)).join("")}</ol></section>`).join("");
     $$("[data-id]").forEach((b) => b.addEventListener("click", () => { const l = EVERY.find((x) => x.id === b.dataset.id); open(l, isDue(st[l.id])); }));
     $("#kSum").innerHTML = DAYS.map((d) => `<dl>${d.lessons.map((l) => `<dt>${esc(l.title)}</dt><dd>${T(l.hook.big)}</dd>`).join("")}</dl>`).join("");
   }
@@ -94,16 +101,23 @@
   let P = null;
   const NAMES = { guess: "Đoán thử", idea: "Hiểu", hook: "Móc nhớ", recall: "Tự nhớ", fill: "Điền code", quiz: "Làm thử", lab: "Thực hành", end: "Xong" };
   function run(o, steps) {
-    P = { ...o, steps: [...steps, { k: "end" }], i: 0, missed: new Set(), right: 0, asked: steps.filter((s) => s.k === "quiz").length };
+    steps = [...steps, { k: "end" }];
+    steps.forEach((s, n) => { s.n = n; });
+    P = { ...o, steps, i: 0, missed: new Set(), right: 0, asked: steps.filter((s) => s.k === "quiz").length, size: steps.length };
+    // học dở thì dựng lại đúng chỗ, gồm cả các thẻ đang chờ hỏi lại
+    const old = o.lesson && !o.fresh && trail.read().pos[o.lesson.id];
+    if (old && old.size === P.size && old.review === o.review && old.i < old.q.length) {
+      Object.assign(P, { steps: old.q.map((n) => steps[n]), i: old.i, right: old.right, missed: new Set(old.miss), resumed: true });
+    }
     $("#kHome").hidden = true; $("#kPlay").hidden = false;
     document.body.classList.add("is-quiz");
     $("#kTitle").textContent = o.title;
     show();
   }
-  function open(l, review) {
+  function open(l, review, fresh) {
     if (l.code) return run({ title: l.title, lab: l }, [{ k: "lab", l }]);
     const tail = [...l.recall.map((c) => ({ k: "recall", c })), ...(l.fill ? [{ k: "fill", f: l.fill }] : []), ...l.quiz.map((q) => ({ k: "quiz", q }))];
-    run({ title: l.title, lesson: l }, review ? tail : [{ k: "guess", g: l.guess }, ...l.ideas.map((d) => ({ k: "idea", d })), { k: "hook", h: l.hook }, ...tail]);
+    run({ title: l.title, lesson: l, review: !!review, fresh }, review ? tail : [{ k: "guess", g: l.guess }, ...l.ideas.map((d) => ({ k: "idea", d })), { k: "hook", h: l.hook }, ...tail]);
   }
   const mix = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   function exam() { run({ title: "Đề tổng hợp", exam: true }, mix(ALL.flatMap((l) => l.quiz.map((q) => ({ k: "quiz", q, from: l })))).slice(0, 20)); }
@@ -122,6 +136,15 @@
     card.innerHTML = "";
     next(true, "Tiếp");
     ({ guess, idea, hook, recall, fill, quiz, lab, end })[s.k](card, s);
+    if (P.resumed) {
+      P.resumed = false;
+      card.insertAdjacentHTML("afterbegin", `<p class="tr-back">Tiếp từ chỗ bạn dừng lần trước. <button type="button">Học lại từ đầu</button></p>`);
+      $(".tr-back button", card).addEventListener("click", () => open(P.lesson, P.review, true));
+    }
+    if (P.lesson && s.k !== "end") {
+      if (P.i) trail.keep(P.lesson.id, { q: P.steps.map((x) => x.n), i: P.i, right: P.right, miss: [...P.missed], review: P.review, size: P.size });
+      else trail.drop(P.lesson.id);
+    }
     window.scrollTo(0, 0);
     card.focus({ preventScroll: true });
   }
@@ -178,7 +201,7 @@
         P.missed.add(s.c.q);
         let at = P.i + 1;
         while (P.steps[at].k === "recall") at++;
-        P.steps.splice(at, 0, { k: "recall", c: s.c });
+        P.steps.splice(at, 0, s);
       }
       go(1);
     }));
@@ -219,12 +242,115 @@
       next(true, "Tiếp");
     });
   }
+  /* ---------- thực hành: gõ, chạy, chấm ngay trên web ---------- */
+  const CODE_KEY = "onktlt.code.v1";
+  const drafts = () => { try { return JSON.parse(localStorage.getItem(CODE_KEY)) || {}; } catch (e) { return {}; } };
+  const keep = (id, v) => { const all = drafts(); if (v == null) delete all[id]; else all[id] = v; try { localStorage.setItem(CODE_KEY, JSON.stringify(all)); } catch (e) { /* chế độ riêng tư */ } };
+  const MAIN = /\bint\s+main\s*\([^)]*\)[\s\S]*$/;
+  const flat = (t) => t.toLowerCase().replace(/\s+/g, "");
+  // các mẩu cần có phải xuất hiện đúng thứ tự trong màn hình kết quả
+  function hasAll(out, t) {
+    const f = t.exact ? (x) => x.replace(/\s+/g, "") : flat, o = f(out);
+    let at = 0;
+    return t.want.every((w) => { const i = o.indexOf(f(w), at); at = i + f(w).length; return i >= 0; });
+  }
+  function editor(box, text, change) {
+    box.innerHTML = `<div class="k-ed"><pre aria-hidden="true"></pre><textarea wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Code C++ của bạn"></textarea></div>`;
+    const ta = $("textarea", box), nums = $("pre", box);
+    const draw = () => {
+      const n = ta.value.split("\n").length;
+      nums.textContent = Array.from({ length: n }, (_, i) => i + 1).join("\n");
+      ta.style.height = Math.min(Math.max(n, 12) * 22 + 40, 560) + "px";
+      nums.scrollTop = ta.scrollTop;
+    };
+    const put = (v) => { ta.setRangeText(v, ta.selectionStart, ta.selectionEnd, "end"); ta.dispatchEvent(new Event("input")); };
+    ta.value = text;
+    ta.addEventListener("input", () => { draw(); change(ta.value); });
+    ta.addEventListener("scroll", () => { nums.scrollTop = ta.scrollTop; });
+    ta.addEventListener("keydown", (e) => {
+      if (e.key === "Tab" && !e.shiftKey) { e.preventDefault(); put("  "); }
+      else if (e.key === "Enter" && !e.ctrlKey && !e.isComposing) {
+        // xuống dòng giữ lề, sau { thì thụt thêm
+        const line = ta.value.slice(0, ta.selectionStart).split("\n").pop();
+        e.preventDefault();
+        put("\n" + line.match(/^ */)[0] + (/[{:]\s*$/.test(line) ? "  " : ""));
+      } else if (e.key === "}" && /(^|\n) +$/.test(ta.value.slice(0, ta.selectionStart))) {
+        const at = ta.selectionStart;
+        if (ta.selectionEnd === at) ta.setSelectionRange(at - Math.min(2, ta.value.slice(0, at).match(/ *$/)[0].length), at);
+      }
+    });
+    draw();
+    return { get: () => ta.value, set: (v) => { ta.value = v; draw(); change(v); }, line: (n) => { const ls = ta.value.split("\n"), at = ls.slice(0, n - 1).join("\n").length + (n > 1 ? 1 : 0); ta.focus(); ta.setSelectionRange(at, at + (ls[n - 1] || "").length); ta.scrollTop = Math.max(0, (n - 5) * 22); } };
+  }
   function lab(card, s) {
-    const l = s.l;
-    card.innerHTML = `<h2 class="k-h">${esc(l.title)}</h2><p class="k-text">${T(l.de)}</p>
-      <p class="k-tip">Mở Dev-C++ tự viết trước. Bí thì mở từng gợi ý, đừng xem lời giải ngay.</p>
-      <ol class="k-hints"></ol><div class="k-two"><button type="button" class="btn btn-soft" id="kHint">Gợi ý 1/${l.hints.length}</button><button type="button" class="btn btn-ghost" id="kSol">Xem lời giải</button></div><div id="kSolBox"></div>`;
-    next(false);
+    const l = s.l, wasDone = !!load()[l.id];
+    card.innerHTML = `<h2 class="k-h">${esc(l.title)}</h2><p class="k-text">${T(l.de)}</p>${l.note ? `<p class="k-tip">${T(l.note)}</p>` : ""}
+      <div id="kEd"></div>
+      ${l.in ? `<label class="k-in"><span>Dữ liệu nhập khi chạy thử</span><textarea class="k-ta" id="kIn" rows="${Math.min(6, l.in.trim().split("\n").length + 1)}" spellcheck="false">${esc(l.in)}</textarea></label>` : ""}
+      <div class="k-act"><button type="button" class="btn btn-primary" id="kRun">Chạy thử</button><button type="button" class="btn btn-soft" id="kTest">Chấm bài</button></div>
+      <div id="kRes" role="status"></div>
+      <ol class="k-hints"></ol>
+      <div class="k-act"><button type="button" class="btn btn-ghost" id="kHint">Gợi ý 1/${l.hints.length}</button><button type="button" class="btn btn-ghost" id="kSol">Xem lời giải</button><button type="button" class="btn btn-ghost" id="kReset">Viết lại từ đầu</button></div>
+      <div id="kSolBox"></div>
+      <p class="k-tip">Code được gửi tới Compiler Explorer hoặc Wandbox (máy biên dịch miễn phí trên mạng) để chạy, nên đừng ghi thông tin riêng tư vào đó. Bài gõ dở tự lưu trên máy này.</p>`;
+    next(wasDone, "Tiếp");
+    const res = $("#kRes"), bRun = $("#kRun"), bTest = $("#kTest");
+    const ed = editor($("#kEd"), drafts()[l.id] || l.begin, (v) => {
+      keep(l.id, v === l.begin ? null : v);
+      if (load()[l.id]) return;
+      if (v === l.begin) trail.drop(l.id); else trail.keep(l.id, {});
+    });
+    const alive = () => P && P.lab === l && res.isConnected;
+    const busy = (on, b, label) => { bRun.disabled = bTest.disabled = on; b.textContent = label; };
+    const fail = (r) => {
+      if (r.err) {
+        const es = window.explainCpp(r.err).slice(0, 3);
+        res.innerHTML = `<div class="feedback bad"><p class="feedback-title">Code chưa biên dịch được</p>${es.length ? `<p>Sửa lỗi đầu tiên trước, các lỗi sau thường tự hết.</p><ul class="k-errs">${es.map((e) => `<li>${e.line ? `<button type="button" data-line="${e.line}">Dòng ${e.line}</button> ` : ""}${TX(e.vi)}<code>${esc(e.raw)}</code></li>`).join("")}</ul>` : `<pre>${esc(r.err.slice(0, 600))}</pre>`}</div>`;
+        $$("[data-line]", res).forEach((b) => b.addEventListener("click", () => ed.line(+b.dataset.line)));
+        return true;
+      }
+      if (r.crash) {
+        res.innerHTML = `<div class="feedback bad"><p class="feedback-title">Chương trình dừng giữa chừng</p><p>${/kill|xcpu|time/i.test(r.crash) ? "Chạy quá lâu, thường do vòng lặp không dừng hoặc hàm tự gọi chính nó." : "Thường do truy cập ngoài mảng, con trỏ sai hoặc hàm tự gọi chính nó mãi."} (${esc(r.crash)})</p></div>${r.out ? outBox(r.out.slice(0, 2000)) : ""}`;
+        return true;
+      }
+      return false;
+    };
+    const offline = () => { res.innerHTML = `<div class="feedback bad"><p class="feedback-title">Không gọi được máy biên dịch</p><p>Kiểm tra mạng rồi thử lại, hoặc chép code sang Dev-C++ để chạy.</p></div>`; };
+    bRun.addEventListener("click", async () => {
+      busy(true, bRun, "Đang chạy...");
+      try {
+        const r = await window.runCpp(ed.get(), $("#kIn") ? $("#kIn").value : "");
+        if (alive() && !fail(r)) res.innerHTML = outBox(r.out.slice(0, 4000) || "(không in gì ra màn hình)");
+      } catch (e) { if (alive()) offline(); }
+      if (alive()) { busy(false, bRun, "Chạy thử"); res.scrollIntoView({ block: "nearest" }); }
+    });
+    bTest.addEventListener("click", async () => {
+      busy(true, bTest, "Đang chấm...");
+      try {
+        const src = ed.get();
+        let ok = 0;
+        for (const t of l.tests) {
+          const r = await window.runCpp(t.main && MAIN.test(src) ? src.replace(MAIN, () => t.main) : src, t.in || "");
+          if (!alive()) return;
+          if (fail(r)) break;
+          if (!hasAll(r.out, t)) {
+            res.innerHTML = `<div class="feedback bad"><p class="feedback-title">Đúng ${ok}/${l.tests.length} lần thử, chưa đạt</p><p>${ok ? "Bài chạy đúng với số trong đề nhưng sai khi đổi số khác." : "Chạy được rồi nhưng kết quả chưa đúng."}</p></div>${t.main ? codeBox(t.main) : ""}${t.in ? outBox(t.in, "Dữ liệu nhập") : ""}${outBox(t.want.join("\n"), "Cần có")}${outBox(r.out.slice(0, 2000) || "(không in gì)", "Bạn in ra")}`;
+            break;
+          }
+          ok++;
+        }
+        if (ok === l.tests.length) {
+          res.innerHTML = `<div class="feedback ok"><p class="feedback-title">Đạt ${ok}/${ok} lần thử</p><p>${T(l.why)}</p></div>`;
+          mark(l.id, true, true);
+          trail.log(l.id, { note: "Thực hành, chấm đạt" });
+          next(true, "Tiếp");
+        }
+      } catch (e) { if (alive()) offline(); }
+      if (alive()) { busy(false, bTest, "Chấm bài"); res.scrollIntoView({ block: "nearest" }); }
+    });
+    $("#kReset").addEventListener("click", (e) => {
+      if (e.target.dataset.sure) { ed.set(l.begin); res.innerHTML = ""; delete e.target.dataset.sure; e.target.textContent = "Viết lại từ đầu"; } else { e.target.dataset.sure = 1; e.target.textContent = "Bấm lần nữa để xóa code"; }
+    });
     let n = 0;
     $("#kHint").addEventListener("click", (e) => {
       $(".k-hints", card).insertAdjacentHTML("beforeend", `<li>${T(l.hints[n++])}</li>`);
@@ -232,30 +358,36 @@
     });
     $("#kSol").addEventListener("click", (e) => {
       e.target.disabled = true;
-      $("#kSolBox").innerHTML = `<p></p>${codeBox(l.full)}<button type="button" class="btn btn-soft btn-block" id="kCopy">Chép code</button><p></p>${l.in ? outBox(l.in, "Nhập thử") : ""}${outBox(l.out, "Kết quả")}<p class="k-text">${T(l.why)}</p>`;
-      $("#kCopy").addEventListener("click", (ev) => {
-        const say = (t) => { ev.target.textContent = t; };
-        try { navigator.clipboard.writeText(l.full).then(() => say("Đã chép, dán vào Dev-C++ được rồi"), () => say("Không chép được, bôi đen code để chép")); } catch (x) { say("Không chép được, bôi đen code để chép"); }
-      });
-      next(true, "Đánh dấu đã làm");
+      $("#kSolBox").innerHTML = `<p></p>${codeBox(l.full)}${outBox(l.out, "Kết quả")}<p class="k-text">${T(l.why)}</p><p class="k-tip">Đọc hiểu rồi tự gõ lại vào ô trên và bấm Chấm bài. Đạt thì bài mới được tính là xong.</p>`;
     });
   }
   function end(card) {
     const miss = [...P.missed];
     if (P.lab) {
-      mark(P.lab.id, true, true);
       card.innerHTML = `<p class="k-big">Xong một bài thực hành</p><p class="k-text">Mai gõ lại bài này từ trang trắng, không nhìn lời giải. Gõ được là chắc.</p>`;
     } else {
-      const r = P.lesson && mark(P.lesson.id, !miss.length);
+      const r = P.lesson && mark(P.lesson.id, !miss.length), note = `Đúng ${P.right}/${P.asked} câu`;
+      if (P.lesson) trail.log(P.lesson.id, { note: P.review ? "Ôn lại, " + note.toLowerCase() : note });
+      else trail.log("exam", { name: "Đề tổng hợp", note });
       card.innerHTML = `<p class="k-big">${P.lesson ? T(P.lesson.hook.big) : `Đúng ${P.right}/${P.asked} câu`}</p>
         ${P.lesson ? `<p class="k-text">Trắc nghiệm đúng <b>${P.right}/${P.asked}</b> câu.</p>` : ""}
         ${miss.length ? `<p class="k-text">${P.exam ? "Nên xem lại các bài:" : "Ý cần nhớ thêm:"}</p><ul>${miss.map((q) => `<li>${T(q)}</li>`).join("")}</ul>` : `<p class="k-text">${P.exam ? "Bạn trả lời đúng hết." : "Bạn nhớ được hết các ý."}</p>`}
         ${r ? `<p class="k-when">${dueText(r)}</p>` : ""}`;
+      const lb = P.lesson && LABS.find((x) => x.after === P.lesson.id);
+      if (lb) {
+        card.insertAdjacentHTML("beforeend", `<p class="k-text k-now">Vừa học xong, gõ thử luôn cho nhớ.</p><button type="button" class="btn btn-primary btn-block" id="kNow">Thực hành: ${esc(lb.title)}</button>`);
+        $("#kNow").addEventListener("click", () => open(lb));
+      }
     }
     next(true, "Về danh sách bài");
   }
 
-  LABS.forEach((l) => { l.full = "#include <iostream>\n" + (l.inc || "") + "using namespace std;\n\n" + l.code.trim() + "\n"; });
+  LABS.forEach((l) => {
+    const head = "#include <iostream>\n" + (l.inc || "") + "using namespace std;\n\n";
+    l.full = head + l.code.trim() + "\n";
+    // khung cho người học: giữ main, để trống phần phải viết
+    l.begin = head + (l.start || "// Viết code của bạn ở đây\n\n\n" + l.code.match(MAIN)[0]).trim() + "\n";
+  });
   $("#kNext").addEventListener("click", () => go(1));
   $("#kPrev").addEventListener("click", () => go(-1));
   $("#kQuit").addEventListener("click", quit);
