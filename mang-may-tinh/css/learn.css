@@ -85,3 +85,21 @@
 .ln-all { padding-bottom: 48px; }
 @media (max-width: 420px) { .ln-quiz .btn { width: 100%; } }
 @media (prefers-reduced-motion: reduce) { .ln-ch summary svg { transition: none; } }
+
+/* ôn tập cuối chương: khối mời làm, bảng tóm tắt, danh sách bài còn yếu */
+.ln-rv { margin-top: 24px; padding: 18px; background: var(--pink-50); border: 1.5px solid var(--pink-300); border-radius: var(--radius-sm); }
+.ln-chin .ln-rv h3 { margin: 0 0 6px; font-size: 19px; }
+.ln-rv p { max-width: 640px; margin: 0 0 14px; color: var(--ink-2); }
+.ln-rv small { display: block; margin-top: 12px; font-size: 14px; color: var(--ink-2); }
+.ln-weak { display: grid; gap: 10px; margin-top: 18px; }
+.sh-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.sh-top p { margin: 0; color: var(--ink-2); }
+.sh-top .btn { flex: none; }
+.sh { margin-top: 28px; }
+.sh h2 { margin: 0 0 8px; font-size: 18px; line-height: 1.35; }
+.sh-hook { margin: -6px 0 8px; font-weight: 700; color: var(--pink-700); }
+.sh details { border-top: 1px solid var(--line); }
+.sh summary { padding: 10px 0; font-weight: 600; cursor: pointer; }
+.sh details p { margin: -4px 0 12px; color: var(--ink-2); line-height: 1.6; }
+.is-cover .sh-hook { display: none; }
+@media (max-width: 480px) { .sh-top { flex-direction: column; align-items: stretch; } }

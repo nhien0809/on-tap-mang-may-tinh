@@ -3,7 +3,7 @@
 Web tĩnh ôn thi theo môn. Trang chủ `index.html` chỉ để chọn môn, mỗi môn nằm trong một thư mục riêng.
 
 - `mang-may-tinh/`: Mạng máy tính
-  - `index.html`: học lý thuyết 7 chương (68 bài), trong mỗi chương có nút luyện trắc nghiệm của chương đó
+  - `index.html`: học lý thuyết 7 chương (68 bài), trong mỗi chương có nút luyện trắc nghiệm của chương đó. Cuối mỗi chương có khối ôn tập: tự kiểm tra và bảng tóm tắt (`data/lythuyet/ontapN.js`)
   - `trac-nghiem.html`: 560 câu theo bài giảng, có giải thích, luyện tập hoặc thi thử, đề tổng hợp
   - `tai-lieu.html`: 618 câu gom từ đề và tài liệu ôn, điểm và sổ câu sai lưu riêng
   - `data/` câu hỏi, `data/lythuyet/` bài học, `data/tailieu/` câu từ tài liệu
